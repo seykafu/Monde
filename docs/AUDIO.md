@@ -16,8 +16,31 @@ in `client/src/audio/musicTracks.ts` (each file's `gain` brings it to about −1
 `ffmpeg -i <file> -af ebur128 -f null -`).
 
 **More than one take?** Name extra takes `<track>_2.mp3`, `<track>_3.mp3` and list them as `alts` on the track
-in `musicTracks.ts`; the game rotates through the takes that exist each time the track starts (Old Quarter has
-two).
+in `musicTracks.ts`; the game rotates through the takes that exist each time the track starts. Retired takes
+stay on disk under a name the catalogue doesn't list (`old_quarter_chamber.mp3`, `old_quarter_chamber_2.mp3`,
+`wharf_chamber.mp3`: the first, chamber-folk Old Quarter and Wharf), so they never play.
+
+**Looping.** When a file ends, the game starts it again 1.5 s before the end and crossfades the two (linear, 1.5 s;
+`MusicManager.start`). A plain song therefore dips at every loop: two different stretches of music sum to about
+−3 dB mid-fade, worse if the song's start is a sparse intro. For a seamless loop, cut the file so its **last 1.5 s
+are a copy of its first 1.5 s**: then the crossfade blends identical audio and the level never moves. Recipe (how
+the Old Quarter and Wharf files were made, from Suno's WAV export):
+
+1. Get the beat grid (Suno's audio analysis) and find two downbeats where the song repeats itself: a late one *L*
+   and an earlier one *E* whose surrounding bars sound alike (compare per-beat chroma and band energy over the
+   8 beats before and 4 after; the best pairs share one fixed offset, the length of a repeated stretch). Avoid
+   the song's opening bars and its outro.
+2. Find each downbeat's actual attack (the sharp rise in a 1 ms high-pass envelope; Suno's beat times run 6–10 ms
+   late). The loop length is *P* = attack(*L*) − attack(*E*); the file starts at *s* = attack(*E*) − 6 ms.
+3. File = song[*s*, *s* + *P*) followed by song[*s*, *s* + 1.5 s), joined with a 5 ms linear crossfade that ends
+   just before the attack. Encode once: `libmp3lame -b:a 192k -ar 48000`, no metadata.
+4. Check the seam by ear: render what the game plays (the file's last 12 s fading out, its first 12 s fading in,
+   overlapped by 1.5 s) and listen at the join, against an unedited stretch of the same bars as a control.
+
+| File | Source take | *s* | *P* | Length |
+|---|---|---|---|---|
+| `old_quarter.mp3` | *Tick-Tock Lane* (Suno `2b996d04`, 105 bpm, C major) | 27.684 s | 93.711 s (41 bars) | 95.211 s |
+| `wharf.mp3` | *Boardwalk Breeze* (Suno `5c35885d`, ≈123 bpm, E♭ major) | 12.273 s | 99.403 s (51 bars) | 100.903 s |
 
 ## MVP tracks (Spring in Monde)
 
@@ -26,10 +49,10 @@ two).
 | 1 | `main_theme.mp3` | Title screen, credits | Hopeful, a little wistful; the town's song |
 | 2 | `arrival.mp3` | Day 1 at the ferry slip; new arrivals | Beginning, open water |
 | 3 | `morning.mp3` | The Dawn Report, the first hour of each day | Fresh, quiet, kettle-on |
-| 4 | `old_quarter.mp3` | Old Quarter by day | Cobbles, clocks, gentle bustle |
+| 4 | `old_quarter.mp3` | Old Quarter by day | Bright clockwork stroll, gentle bustle |
 | 5 | `market_row.mp3` | Market Row by day, the café, the bakery | Warm, busy, a bit cheeky |
 | 6 | `cottage.mp3` | The player's cottage (inside it, at every hour), letters, quiet personal scenes | Home, safe, small |
-| 7 | `wharf.mp3` | The Wharf by day | Salt air, rope, slow swell |
+| 7 | `wharf.mp3` | The Wharf by day | Sunny, breezy harbour groove |
 | 8 | `commons.mp3` | The Commons, the garden, the Glasshouse | Green, open, birdsong |
 | 9 | `night.mp3` | Any district after dark | Lamplight, hush |
 | 10 | `tender.mp3` | Confessions, reconciliations, quiet wins | Heartfelt |
@@ -55,6 +78,11 @@ The Gull & Anchor keeps Market Row's fiddle going all evening.
 - One sound world for the whole town: acoustic guitar, felt piano, fiddle, accordion, flute, glockenspiel,
   soft strings, light hand percussion. Each district adds one signature colour (clockwork, hand claps,
   concertina, harp).
+- **The Old Quarter and Wharf day themes are brighter and more modern** (Kasey's call, 2026-11-28: the first
+  takes were "a little *too* chamber folk"): a catchy, hummable lead melody, a bouncy bass and light pop drums,
+  synth or chip colour over real instruments, in the manner of a handheld-RPG town or route theme, still cozy
+  rather than frantic. Describe that style in your own words; never name a game, franchise or song. Suno slips
+  in "hey" vocal chops and accordion leads easily, so exclude them by name and listen for them.
 
 ### Prompts
 
@@ -71,9 +99,10 @@ The Gull & Anchor keeps Market Row's fiddle going all evening.
 - Style: `instrumental solo felt piano and celesta, 70 bpm, G major, soft and sparse, early morning, quiet kitchen, sunlight through curtains, cozy, gentle, simple melody with lots of space, warm room tone`
 - Exclude: `vocals, drums, bass drop, synth pads, strings swell`
 
-**4 · `old_quarter.mp3`** · Title: *Cobbles and Clocks*
-- Style: `instrumental chamber folk, 100 bpm, F major, pizzicato strings, accordion, felt piano, clockwork ticking percussion, woodblock, light and curious, cobbled old town square, gas lamps, gentle bustle, whimsical but calm`
-- Exclude: `vocals, EDM, heavy drums, distorted guitar, orchestral hits`
+**4 · `old_quarter.mp3`** · Title: *Tick-Tock Lane* (model v6; the file is a loop cut from it, see Looping)
+- Style: `instrumental modern game town theme, 104 bpm, C major, warm and catchy, soft pulse-wave lead melody doubled with celesta, toy piano, bouncy electric bass, light groovy drums with rimshot and shaker, clean electric guitar arpeggios, ticking hi-hat like a clock, little clockwork chime accents, old cobbled quarter, a stopped clocktower, friendly neighbours, easygoing bustle, cozy and cheerful, steady, loopable`
+- Exclude: `vocals, vocal chops, chanting, shouts, choir, accordion, concertina, fiddle, chamber folk, waltz, string quartet, pizzicato strings, orchestral, EDM drop, dubstep, trap, distorted guitar, fade out`
+- Structure: `[Instrumental] [Intro: one-bar tick-tock pickup] [A: hook melody] [B: answering phrase] [A: hook melody, extra layer] [C: chimes and bass break] [A: hook melody]`
 
 **5 · `market_row.mp3`** · Title: *Market Day*
 - Style: `instrumental upbeat folk, 112 bpm, C major, fiddle melody, upright bass, acoustic guitar strumming, hand claps, tambourine, bakery smells and striped awnings, warm, busy, playful, a little cheeky, cozy village market`
@@ -83,9 +112,10 @@ The Gull & Anchor keeps Market Row's fiddle going all evening.
 - Style: `instrumental music box and felt piano, 72 bpm, E flat major, soft cello underneath, warm, cozy, tender, small home by the fire, letters on the table, slow and safe, lullaby feel`
 - Exclude: `vocals, drums, percussion, synth, electric instruments`
 
-**7 · `wharf.mp3`** · Title: *Salt and Rope*
-- Style: `instrumental maritime folk, 6/8, 76 bpm, D minor to F major, concertina melody, low strings, acoustic guitar, soft bodhran, gentle sea swell, gulls far off, sea shanty influenced, wistful, weathered, slow and rolling`
-- Exclude: `vocals, choir, EDM, rock drums, synth`
+**7 · `wharf.mp3`** · Title: *Boardwalk Breeze* (model v6; the file is a loop cut from it, see Looping)
+- Style: `instrumental modern handheld RPG seaside route theme, 120 bpm, E flat major, bright pulse-wave synth lead with a hummable hook, glassy electric piano chords, bouncy synth bass, crisp light pop drums with claps and shaker, clean electric guitar chops, marimba, a touch of steel pan, airy pads, gentle ocean breeze, gull calls, ferry horn far off, sunny working harbour and boardwalk, upbeat but easygoing, cozy, steady, loopable`
+- Exclude: `vocals, vocal chops, chanting, shouts, choir, accordion, concertina, fiddle, sea shanty, chamber folk, waltz, string quartet, orchestral, EDM drop, dubstep, trap, distorted guitar, fade out`
+- Structure: `[Instrumental] [Intro: one-bar drum pickup] [A: hook melody] [B: answering phrase, bass climbs] [A: hook melody, extra layer] [C: marimba and guitar break] [A: hook melody]`
 
 **8 · `commons.mp3`** · Title: *The Commons in Bloom*
 - Style: `instrumental pastoral folk, 84 bpm, A major, wooden flute melody, concert harp, soft fingerpicked guitar, light strings, birdsong feel, spring park, duck pond and willow trees, airy, peaceful, green and open`

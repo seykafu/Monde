@@ -11,9 +11,9 @@ export interface TrackDef extends TrackFile { readonly description: string; read
 export const MUSIC_TRACKS: Readonly<Record<TrackKey, TrackDef>> = {
   main_theme: { file: 'main_theme.mp3', gain: 0.83, description: 'Hopeful, wistful town waltz' },
   morning: { file: 'morning.mp3', gain: 1.07, description: 'Fresh, quiet, kettle-on' },
-  old_quarter: { file: 'old_quarter.mp3', gain: 0.79, description: 'Cobbles, clocks, gentle bustle', alts: [{ file: 'old_quarter_2.mp3', gain: 0.66 }] },
+  old_quarter: { file: 'old_quarter.mp3', gain: 0.78, description: 'Bright clockwork stroll, gentle bustle' },
   market_row: { file: 'market_row.mp3', gain: 0.83, description: 'Warm, busy, cheeky' },
-  wharf: { file: 'wharf.mp3', gain: 0.9, description: 'Salt air and slow swell' },
+  wharf: { file: 'wharf.mp3', gain: 0.85, description: 'Sunny, breezy harbour groove' },
   commons: { file: 'commons.mp3', gain: 0.93, description: 'Green, open, birdsong' },
   night: { file: 'night.mp3', gain: 0.98, description: 'Lamplight and hush' },
   cottage: { file: 'cottage.mp3', gain: 0.93, description: 'Home, safe, small' },

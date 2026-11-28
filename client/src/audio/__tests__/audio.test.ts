@@ -38,7 +38,14 @@ describe('MVP catalogue', () => {
     }
   });
   it('lists alternate takes after the main take', () => {
-    expect(trackFiles('old_quarter').map((t) => t.file)).toEqual(['old_quarter.mp3', 'old_quarter_2.mp3']);
+    for (const key of TRACK_KEYS) {
+      const files = trackFiles(key).map((take) => take.file);
+      expect(files[0]).toBe(`${key}.mp3`);
+      expect(new Set(files).size).toBe(files.length);
+      for (const alternate of files.slice(1)) expect(alternate).toMatch(new RegExp(`^${key}_\\d+\\.mp3$`));
+      for (const file of files) expect(file).not.toContain('_chamber');
+    }
+    expect(trackFiles('old_quarter').map((t) => t.file)).toEqual(['old_quarter.mp3']);
     expect(trackFiles('night').map((t) => t.file)).toEqual(['night.mp3']);
   });
 });
