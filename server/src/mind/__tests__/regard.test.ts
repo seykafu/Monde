@@ -19,6 +19,11 @@ const apps: ReturnType<typeof buildApp>[] = [];
 afterEach(async () => { await Promise.all(apps.splice(0).map((app) => app.close())); });
 
 const SECRET = "monde-local-development-only";
+// Dialogue deadlines cover budget admission before the first text, so short deadlines measure machine load.
+// This file tests Regard rules. talk.test.ts covers the deadlines.
+// At 60 s, Vitest's 15 s timeout fails a stalled turn before it can fall back.
+// A hedge would consume the next turn's script, so keep it past the test timeout too.
+const NO_DEADLINES = { firstTextMs: 60_000, attemptMs: 60_000, hedgeMs: 60_000 };
 const LINES = [
   "(Sets down a tray.) Rye today, and the starter sulking.",
   "The gulls had the bin lid off again by six.",
@@ -38,7 +43,7 @@ function output(regard: number, i: number): DialogueTurnOutput {
 
 async function setup(mind: MindClient) {
   const world = await createWorld(database.db, `device-${randomUUID()}`, "invite");
-  const app = buildApp(parseConfig({ LOG_LEVEL: "silent" }), database.db, { mind, dialogueTimings: { thinkingMs: 40, firstTextMs: 250, attemptMs: 3000 } });
+  const app = buildApp(parseConfig({ LOG_LEVEL: "silent" }), database.db, { mind, dialogueTimings: NO_DEADLINES });
   apps.push(app);
   return { app, worldId: world.id, headers: { authorization: `Bearer ${worldToken(world.id, world.deviceId, SECRET)}` } };
 }
@@ -65,9 +70,10 @@ describe("Regard from talk", () => {
     const mind = new FakeMind(proposals.map((r, i) => ({ output: output(r, i), chunk: 50 })));
     const env = await setup(mind);
     const day3 = randomUUID();
-    const events = [];
-    for (let i = 0; i < 4; i++) events.push((await turn(env, 3, day3, i === 0)).regard);
-    expect(events).toEqual([
+    const results = [];
+    for (let i = 0; i < 4; i++) results.push(await turn(env, 3, day3, i === 0));
+    expect(results.map((r) => r.fallback)).toEqual([false, false, false, false]);
+    expect(results.map((r) => r.regard)).toEqual([
       { before: 0, after: 6, delta: 6, hearts_before: 0, hearts_after: 0.5, first_chat: true, capped: false },
       { before: 6, after: 6, delta: 0, hearts_before: 0.5, hearts_after: 0.5, first_chat: false, capped: true },
       { before: 6, after: 4, delta: -2, hearts_before: 0.5, hearts_after: 0, first_chat: false, capped: false },
@@ -75,9 +81,13 @@ describe("Regard from talk", () => {
     ]);
     expect(await ledger(env.worldId)).toMatchObject({ talkDay: 3, talkGain: 6, lastTalkDay: 3 });
 
-    const next = (await turn(env, 4, randomUUID(), true)).regard;
-    expect(next).toMatchObject({ before: 4, after: 10, delta: 6, first_chat: true, capped: false, hearts_after: 1 });
+    const next = await turn(env, 4, randomUUID(), true);
+    expect(next).toMatchObject({
+      fallback: false,
+      regard: { before: 4, after: 10, delta: 6, first_chat: true, capped: false, hearts_after: 1 },
+    });
     expect(await ledger(env.worldId)).toMatchObject({ talkDay: 4, talkGain: 6, lastTalkDay: 4, state: expect.objectContaining({ regard: 10 }) });
+    expect(mind.streams).toHaveLength(5);
   });
 
   it("still counts the day's first chat when the turn is an authored fallback (no key)", async () => {
