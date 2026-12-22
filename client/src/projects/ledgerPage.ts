@@ -4,9 +4,11 @@
 // player's, the neighbours' and tomorrow's pledges), its lead and puzzle, and the one next thing to do.
 import type Phaser from 'phaser';
 import { Inventory } from '@monde/shared';
+import { accessibility } from '../accessibility/runtime';
 import { puzzles } from '../puzzles/catalog';
 import type { RegistryLike } from '../fellow/state';
 import type { TownState } from '../town/pillars';
+import { costOptions, firstFit, leadOptions } from './cardText';
 import { PROJECTS } from './catalog';
 import * as E from './engine';
 import { capitalize, materialCount, materialNoun, projectName, projectsOf, residentName, siteFor, sitePlaceName, worldOf } from './runtime';
@@ -52,6 +54,8 @@ export function drawProjectsPage(api: PageApi, registry: RegistryLike, now: { da
   const list = rows(state);
   const cols = 2, gap = 12, cw = (box.w - gap) / cols, rowsN = Math.ceil(list.length / cols);
   const ch = Math.min(118, (box.h - gap * (rowsN - 1)) / rowsN);
+  const normalText = accessibility().textSize === 'normal';
+  const textWidth = cw - 24;
   const homesDone = Object.values(state.projects).filter(p => p.def === E.HOMES && p.opened !== null).length;
   list.forEach(({ def, id }, i) => {
     const x = box.x + (i % cols) * (cw + gap), y = box.y + Math.floor(i / cols) * (ch + gap);
@@ -71,19 +75,28 @@ export function drawProjectsPage(api: PageApi, registry: RegistryLike, now: { da
     const leads = def.leads.map(residentName).join(' & ');
     const where = site ? sitePlaceName(site.place) : 'a vacant house';
     const extra = def.id === E.HOMES ? ` · ${homesDone} restored` : def.stretch ? ' · stretch' : '';
-    text(x + 12, y + 30, `${where} · Lead: ${leads}${extra}`, 12, { family: 'ui', color: MUTED });
+    let leadWidth = textWidth;
     if (def.puzzle) {
       const solved = world.puzzleSolved(def.puzzle);
-      text(x + cw - 12, y + 30, `${solved ? '✓' : '○'} ${def.puzzle} ${puzzles[def.puzzle]?.title ?? ''}`.trim(), 12, { family: 'ui', color: solved ? DONE_CSS : MUTED, align: 'right' });
+      const puzzleLabel = text(x + cw - 12, y + 30, `${solved ? '✓' : '○'} ${def.puzzle} ${puzzles[def.puzzle]?.title ?? ''}`.trim(), 12, { family: 'ui', color: solved ? DONE_CSS : MUTED, align: 'right' });
+      // GDD-GAP: leave an 8 px gap between the lead and puzzle labels.
+      leadWidth -= puzzleLabel.width + 8;
     }
+    const locations = leadOptions(where, leads, extra);
+    const lead = text(x + 12, y + 30, locations[0], 12, { family: 'ui', color: MUTED });
+    if (normalText) lead.setText(firstFit(locations, leadWidth, option => lead.setText(option).width));
+
     // Fund and materials.
-    const fundText = def.fund === 0 ? '✓ no Fund cost'
-      : p?.funded != null ? `✓ ${def.fund} coins, Pell signed` : `○ ${def.fund} coins`;
-    const mats = E.needs(def, world).map(m => {
-      const have = p?.materials[m.item] ?? 0, c = carried(bag, m.item);
-      return `${have >= m.count ? '✓' : '○'} ${materialNoun(m.item)} ${have}/${m.count}${have < m.count && c ? ` (+${c} carried)` : ''}`;
-    }).join('  ·  ');
-    text(x + 12, y + 47, `${fundText}${mats ? `  ·  ${mats}` : ''}`, 12, { family: 'ui', color: INK_CSS });
+    const materials = E.needs(def, world).map(m => ({
+      noun: materialNoun(m.item),
+      have: p?.materials[m.item] ?? 0,
+      need: m.count,
+      carried: carried(bag, m.item)
+    }));
+    const costs = costOptions(def.fund, p?.funded != null, materials)
+      .map(option => def.vh === 0 ? `${option}  ·  no hours needed` : option);
+    const cost = text(x + 12, y + 47, costs[0], 12, { family: 'ui', color: INK_CSS });
+    if (normalText) cost.setText(firstFit(costs, textWidth, option => cost.setText(option).width));
     // The hours bar.
     const by = y + 68, bw = cw - 24 - 130;
     if (def.vh > 0) {
@@ -94,13 +107,14 @@ export function drawProjectsPage(api: PageApi, registry: RegistryLike, now: { da
       g.lineStyle(1, INK, 0.5).strokeRect(x + 12, by, bw, 9);
       const coming = Math.max(0, Math.min(def.vh, pledged) - vh);
       text(x + 20 + bw, by - 3, `${vh}/${def.vh} hours${coming ? ` · +${coming} due` : ''}`, 12, { family: 'ui', color: INK_CSS });
-    } else text(x + 12, by - 3, 'No hours needed', 12, { family: 'ui', color: MUTED });
+    }
     // The next step.
     const next = E.nextStep(def, p, world, {
       fund, carried: item => carried(bag, item), count: materialCount, placeName: sitePlaceName, residentName
     });
     const homesHint = def.id === E.HOMES && !p && world.day >= (def.opens.day ?? 1) ? `Choose a vacant house on the board and press E at its door.` : next;
-    text(x + 12, y + 82, homesHint, 12, { italic: true, color: stage === 'opened' ? DONE_CSS : BRASS_CSS, wrap: cw - 24 });
+    // GDD-GAP: use the former hours row for the hint when there is no hours bar.
+    text(x + 12, y + (def.vh === 0 ? 65 : 82), homesHint, 12, { italic: true, color: stage === 'opened' ? DONE_CSS : BRASS_CSS, wrap: textWidth });
   });
 }
 

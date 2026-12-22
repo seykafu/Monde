@@ -356,10 +356,12 @@ ${f.reward.regard} Regard · ${f.reward.coins} coins`,16,{ wrap: RW });
       // A Day-1 census resident (MVP M-03) lives at their homes.yaml address ("No. 7 Terrace Row").
       arrived ? `Arrived Day ${arrived.arrived_day} · ${homeName(arrived.card.home)}` : card.household ? homeName(card.home) : null,
       bond ? `Last spoke ${bond.last_talk_day === this.open.clock.day ? 'today' : `on Day ${bond.last_talk_day}`}` : null].filter(Boolean).join('  ·  ');
-    if (facts) this.text(cx, hy + 42, facts, 14, { family: FAMILY_UI, color: MUTED });
+    const factsText = facts ? this.text(cx, hy + 42, facts, 14, { family: FAMILY_UI, color: MUTED, wrap: RW - 160 }) : undefined;
 
     // Gifts they like (§9.11.3): learned from gifts, which are a later task.
     let y = BY + 226;
+    // GDD-GAP: keep 6 px between the facts and the gifts rule.
+    if (factsText) y = Math.max(y, factsText.y + factsText.height + 6 + 12);
     g.fillStyle(INK, 0.25).fillRect(RX, y - 12, RW, 1);
     this.header(RX, y, 'Gifts they like');
     const likes = bond?.likes ?? [];
