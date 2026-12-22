@@ -129,7 +129,12 @@ export class PeopleScene extends Phaser.Scene {
     if (this.open.tab && this.open.tab !== 'Skills') marks(this.registry).tab = this.open.tab;
     this.drawBook();
     this.content = this.add.container(0, 0);
-    accessiblePages(this, this.content);
+    // GDD-GAP: reserve reading space between the book rules and footer.
+    accessiblePages(this, this.content, {
+      left: { left: LX, right: SPINE, top: LIST_Y },
+      right: { left: SPINE, right: RX + RW, top: BY + 51 }, bottom: BY + BH - 68,
+      hint: { x: BX + BW - 30, y: BY + BH - 55, originX: 1, color: MUTED }
+    });
     this.markPages = new MarkPages(this, this.open.clock, this.content, () => this.refresh());
     this.questPages = new QuestPages(this, this.content, { lx: LX, lw: LW, rx: RX, rw: RW, top: LIST_Y - 6, bottom: BY + BH - 46 }, () => this.refresh(),
       // Only the people the player has met: a scene's reason keeps a stranger a stranger ("a man in a good coat").

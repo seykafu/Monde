@@ -272,7 +272,12 @@ export class TownLedgerScene extends Phaser.Scene {
     this.drawPaper();
     this.tabs = this.add.container(0, 0);
     this.content = this.add.container(0, 0);
-    accessiblePages(this, this.content);
+    // GDD-GAP: reserve reading space between the book rules and footer.
+    accessiblePages(this, this.content, () => ({
+      left: { left: LX, right: this.page === 'projects' ? PX + PW / 2 - 6 : LX + LW, top: PY + 83 },
+      right: { left: this.page === 'projects' ? PX + PW / 2 + 6 : RX, right: RX + RW, top: PY + 83 }, bottom: PY + PH - 36,
+      hint: { x: PX + PW / 2, y: PY + PH - 23, originX: 0.5, color: MUTED }
+    }));
     this.refresh();
 
     const onChange = () => this.refresh();
