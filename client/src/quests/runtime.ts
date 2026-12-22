@@ -425,3 +425,10 @@ export function noteTasks(r: Registry, tasks: Task[]): string[] {
   for (const n of news) toast(n);
   return news;
 }
+
+export function bedtimeThreads(r: Registry, day: number) {
+  const session = storySession(r);
+  const beat = session?.world ? upcomingBeat(session.scenes, session.context(), session.flags, HINT_PLACES,
+    new Set(session.director.serialize().completed), session.active, { ferryDay: d => isFerryDay(d, townOf(r)?.flags) }) : null;
+  return { beat, favors: favorThreads(r, day, namesNow(r)).filter(f => f.by === day + 1 && f.status === 'accepted') };
+}

@@ -76,10 +76,19 @@ describe('save format and restore', () => {
     const restored = restore(file);
     expect(restored.clock.time).toEqual(source.clock.time);
     const defaults = collect(source, 'manual', 'Home');
-    expect({ ...restored, clock: null }).toEqual({ ...source, clock: null, puzzles: defaults.puzzles, riddles: defaults.riddles, friendship: defaults.friendship, inventory: defaults.inventory, coins: defaults.coins, economy: defaults.economy, projects: defaults.projects, scuffles: defaults.scuffles, finds: defaults.finds, finale: defaults.finale, quests: defaults.quests });
+    expect({ ...restored, clock: null }).toEqual({ ...source, clock: null, puzzles: defaults.puzzles, riddles: defaults.riddles, friendship: defaults.friendship, inventory: defaults.inventory, coins: defaults.coins, economy: defaults.economy, projects: defaults.projects, scuffles: defaults.scuffles, morning: null, finds: defaults.finds, finale: defaults.finale, quests: defaults.quests });
     restored.town.pillars.charm++;
     expect(restored.town.pillars.charm).not.toEqual(source.town.pillars.charm);
     expect(runDawnsThrough(restored.town, 5).state.day).toBe(5);
+  });
+  it('keeps the morning baseline when saving at noon and accepts an older file', () => {
+    const game = state();
+    game.clock.setTime(4, 720);
+    game.morning = { day: 4, coins: 27, skills: baseSkills(), regard: { pell: 15 }, marks: 2, scuffles: 1, player_vh: { fountain: 3 } };
+    const saved = collect(game, 'manual', 'Noon');
+    expect(restore(JSON.parse(JSON.stringify(saved))).morning).toEqual(game.morning);
+    const { morning: _morning, ...older } = saved;
+    expect(restore(older).morning).toBeNull();
   });
   it('keeps the Projects (G-03) in v3, and reads a save from before them as none begun', () => {
     const projects = { ...emptyProjects(), projects: { fountain: {

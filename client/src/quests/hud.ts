@@ -23,7 +23,7 @@ import { hudThreadsNow, nextQuestToast, noteTasks } from './runtime';
 import { OBJECTIVE_KEY, TASKS_KEY, getQuests, objectiveShown, updateQuests, watchObjectiveShown } from './state';
 
 /** Overlays that hide the objective line and the card (they're for walking about). */
-export const OBJECTIVE_HIDDEN_UNDER = ['Story', 'Dialogue', 'Fellowship', 'TownLedger', 'People', 'SaveMenu', 'DawnReport', 'SpringReport', 'StrawPoll', 'Survey', 'Tasks', 'TownMap'];
+export const OBJECTIVE_HIDDEN_UNDER = ['Story', 'Dialogue', 'Fellowship', 'TownLedger', 'People', 'DayEnd', 'SaveMenu', 'DawnReport', 'SpringReport', 'StrawPoll', 'Survey', 'Tasks', 'TownMap'];
 /** The HUD's Pillar strip toggle (TownLedgerScene STRIP_KEY): the line sits under the strip, or where it would be. */
 const STRIP_KEY = 'monde.hud.pillarStrip';
 /** How often the line looks again (real ms); the objectives themselves are recomputed once a game minute or on a change. */

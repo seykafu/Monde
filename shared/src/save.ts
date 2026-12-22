@@ -13,6 +13,8 @@ import { SavedQuests, emptyQuests } from './dreams';
 const n = z.number().finite();
 const count = n.int().nonnegative();
 const day = n.int().positive();
+export const SavedMorning = z.object({ day, coins: n, skills: Skills, regard: z.record(z.string(), n), marks: count, scuffles: count, player_vh: z.record(z.string(), n.nonnegative()) }).nullable();
+export type SavedMorning = z.infer<typeof SavedMorning>;
 const pillars = z.object({ prosperity: n, safety: n, spirit: n, charm: n });
 export const SavedTown = z.object({
   tollmen: TollmenState.optional(),
@@ -164,6 +166,7 @@ export const SaveGame = z.object({
   friendship: SavedFriendship.default(emptyFriendship),
   /** G-03 Projects: optional on read (a save from before them has none begun), so no version bump. */
   projects: SavedProjects.default(emptyProjects),
+  morning: SavedMorning.default(null),
   finds: SavedFinds.default(emptyFinds),
   /** G-11 the Spring finale: optional on read. */
   finale: SavedFinale.default(emptyFinale),

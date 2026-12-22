@@ -334,6 +334,13 @@ events, the weather, today's events and job postings. On campaign days it also p
 player loses 1 Stamina per in-game minute awake. At 26:00 (2 a.m.) the player passes out and wakes at
 home with −30 Stamina the next day.
 
+**Day's End** (2026-12-21). Going to bed, or passing out, opens one page before the night. It shows who the player
+spent the day with (hearts then and now), what they did and found, the coins gained or lost, the four skills with
+today's XP, how Appeal and the Pillars moved, and one to three things waiting tomorrow: the next story beat, a Project's
+opening, a Favor on its last day, a birthday, the ferry, market, quiz or service, or a skill close to its next level.
+Everything is counted from a marker taken at dawn and saved with the game. The page is worked out by rule with no model
+call, so it's the same in Quiet Mode, and it gives no reward. Enter closes it and the night begins.
+
 **Sleep.** The night pass runs: resident reflections, the migration roll, pillar recompute, tomorrow's
 plans, and printing the Lantern. With prefetching, the night pass loading screen should take under 4
 seconds (§9.8).
@@ -11146,6 +11153,7 @@ The Journal is a cloth-bound notebook. Mark plaques are engraved brass. Pillar i
   edge, arriving inside the place's room when it has one (on the doorstep when the room is locked). Travel
   waits for anything that stops time (§5.3: scenes, dialogue, puzzles, Scuffles, work). GDD-GAP: nothing set
   a cost, so travel is free and takes no game time; districts are as open to travel as to walking (§2.3).
+- **Day's End:** a full-screen page at bedtime (§5.2): With, Did, Grew, the town, and Tomorrow. Closed with one key.
 - **Dawn Report:** a full-screen front page each morning, dismissed with one tap, re-readable in the
   Journal.
 - **Dialogue (VN panel):** a backdrop, the resident's portrait (left or right, one of six expressions

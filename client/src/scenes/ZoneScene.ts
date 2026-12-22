@@ -115,7 +115,7 @@ const PREFETCH_AFTER_MS = 1500;
 const WARNED_KEY = 'monde.story.warned';
 const PLAYER_PILLAR_SOURCES = new Set<PillarSource>(['community_work', 'project', 'riddle', 'story', 'scuffle', 'tollmen']);
 /** Overlays that hold back the closing toast (it's for walking about). */
-const HINT_HIDDEN_UNDER = [STORY_SCENE, DIALOGUE_SCENE, FELLOWSHIP_SCENE, 'TownLedger', 'People', 'SaveMenu'];
+const HINT_HIDDEN_UNDER = [STORY_SCENE, DIALOGUE_SCENE, FELLOWSHIP_SCENE, 'TownLedger', 'People', 'SaveMenu', 'DayEnd'];
 /** A line for the zone's toast once a map journey arrives (ZoneScene.travel). */
 const TRAVEL_TOAST_KEY = 'monde.travel.toast';
 /** render/diorama/Lighting's glow texture: how the board's lamp glows are found to switch them by night. */
@@ -600,7 +600,7 @@ export class ZoneScene extends Phaser.Scene implements TravelHost {
     this.events.on('update', () => {
       const paper = this.registry.get(PAPER_PENDING) as Press | undefined;
       // It waits for the Tasks menu and the map too: each gives the zone its input back when it closes.
-      if (paper && !['Dialogue', 'DawnReport', 'Tasks', 'TownMap'].some(k => this.scene.isActive(k))) {
+      if (paper && !['Dialogue', 'DawnReport', 'DayEnd', 'Tasks', 'TownMap'].some(k => this.scene.isActive(k))) {
         this.registry.remove(PAPER_PENDING); openPaper(this, { paper, clock, seed: this.saveWeatherSeed() });
       }
     });

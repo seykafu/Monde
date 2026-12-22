@@ -26,6 +26,7 @@ export interface GameState {
   friendship?: SaveGame['friendship'];
   /** G-03 Projects (projects/runtime.ts); absent means none begun. */
   projects?: SaveGame['projects'];
+  morning?: SaveGame['morning'];
   finds?: SaveGame['finds'];
   /** G-11 the Spring finale (finale/state.ts); absent means the fair hasn't happened. */
   finale?: SaveGame['finale'];
@@ -39,6 +40,6 @@ export function collect(state: GameState, kind: SaveGame['kind'], label: string,
     mind: { world_id: null, branch_id: null, snapshot_id: null }, clock: state.clock.time,
     town: serialize(state.town), player: state.player, weather: state.weather,
     story_flags: state.story_flags, quiet: state.quiet, client_events: state.client_events,
-    fellow: state.fellow, inventory: state.inventory, coins: state.coins, economy: state.economy, skills: state.skills, friendship: state.friendship, riddles: state.riddles, puzzles: state.puzzles, projects: state.projects, scuffles: state.scuffles, finds: state.finds, finale: state.finale, quests: state.quests
+    fellow: state.fellow, inventory: state.inventory, coins: state.coins, economy: state.economy, skills: state.skills, friendship: state.friendship, riddles: state.riddles, puzzles: state.puzzles, projects: state.projects, scuffles: state.scuffles, morning: state.morning, finds: state.finds, finale: state.finale, quests: state.quests
   });
 }

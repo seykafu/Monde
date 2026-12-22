@@ -1,3 +1,6 @@
+import { ensureMorning } from '../dayend/morning';
+import { readDay } from '../dayend/read';
+import { openDayEnd } from '../scenes/DayEndScene';
 import { puzzleSave } from '../puzzles/runtime';
 import { isWorkPuzzle, workBoard, workSolved } from '../puzzles/work';
 import { openWorkPuzzle } from '../puzzles/scenes/WorkPuzzleScene';
@@ -23,6 +26,7 @@ export function attachEconomyClock(scene: Phaser.Scene, clock: Clock): void {
   const dawn = clock.onDawn(t => {
     const state = economyOf(r);
     if (state.day < t.day) r.set(ECONOMY_KEY, { ...sleep(state, t.day - 1, 1560), day: t.day });
+    ensureMorning(r,t.day);
   });
   scene.events.once('shutdown', () => { minute(); dawn(); });
 }
@@ -53,12 +57,26 @@ export function attachEconomy(scene: Phaser.Scene, clock: Clock, toast: (text: s
     r.set(COINS_KEY, { balance: coinsOf(r) + 20 });
   };
   if (!r.has(COINS_KEY)) payStipend();
+  ensureMorning(r,clock.day);
   const finishDay = () => {
     r.set(ECONOMY_KEY, sleep(economyOf(r), clock.day, clock.minute));
     payStipend(); home(); clock.startNextDay();
   };
+  let ending = false;
+  const recap = () => {
+    if (ending) return;
+    ending = true;
+    let finished = false;
+    const onDone = () => {
+      if (finished) return;
+      finished = true;
+      try { finishDay(); } finally { clock.resume('pass-out'); }
+    };
+    try { openDayEnd(scene,{clock,report:readDay(r,clock),onDone}); }
+    catch (error) { console.warn('[day-end] Could not open the recap',error); onDone(); }
+  };
   const passOut = () => { clock.autoRollover = false; clock.pause('pass-out');
-    scene.time.delayedCall(0, () => { toast('You wake at home, a little worse for the late night.'); finishDay(); clock.resume('pass-out'); }); };
+    scene.time.delayedCall(0, () => { toast('You wake at home, a little worse for the late night.'); recap(); }); };
   const off = clock.on26(passOut);
   if (clock.minute >= 1560) passOut();
   const key = (e: KeyboardEvent) => { if (!e.repeat && e.key.toLowerCase() === 'i' && !clock.paused) openBag(scene, clock); };
@@ -123,7 +141,7 @@ export function attachEconomy(scene: Phaser.Scene, clock: Clock, toast: (text: s
         scene.events.off('shutdown', cleanup);
         for (const object of [text, yes, no]) object.destroy();
         clock.resume('sleep-prompt');
-        if (sleep) finishDay();
+        if (sleep) recap();
       };
       const cleanup = () => finish(false);
       const answer = (e: KeyboardEvent) => { if (e.key === 'Enter' || e.key === 'Escape') finish(e.key === 'Enter'); };
