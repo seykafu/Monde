@@ -1824,6 +1824,14 @@ Four skills, levels 1–10, raised by doing things.
 | **Heart** | Conversations, Favors, gifts, festivals | L3 Regard gains +15% · L5 four dialogue choices instead of three · L7 Talk Down +20% · L9 residents seek you out more |
 | **Grit** | Scuffles, night watches | L2 +5 Grit · L4 Ready counters +25% · L6 Second Wind (once per Scuffle, at 25% Grit) · L8 +1 AP |
 
+**Seeing them grow** (2026-12-21). When a skill goes up a level, a card at the top of the town shows it for about
+four seconds with a bell: `HEART · LEVEL 3`, then the perk it brings (`New: Talks earn 15% more Regard`) or the next
+one to work for (`Next at level 5: …`). It waits until no scene, menu or dialogue covers the town, and several
+levels show one after another. Signing the application and loading a game don't count as levelling up. The Journal's
+**Skills** tab lists all four with their level, XP towards the next one, what raises them and their perks. It shows
+only perks that work in the build. Until these are built, it leaves out Handiwork L3 and L8, Wits L5 and L7, and
+Heart L9.
+
 ### 11.3 Stamina, meals and sleep
 
 100 Stamina a day. Meals restore it: Odile's bun +15, a Café Liss lunch +25, supper at the Gull &
@@ -11134,7 +11142,7 @@ The Journal is a cloth-bound notebook. Mark plaques are engraved brass. Pillar i
 - **Journal tabs:** Quests (the main story's next step and the last beats done, Projects under way, Favors
   taken on, the dreams the player knows: §9.9) · Today (events, ferry, tides) · People (portrait book with Regard tier, likes they've
   told you, relationships you've learned, last seen) · Favors · Projects · Marks (riddles with
-  inscriptions, typed-answer field and hints) · Map (its own screen, M) · Letters · Town Ledger (Pillars, Appeal split,
+  inscriptions, typed-answer field and hints) · Skills (level, XP and perks: §11.2) · Map (its own screen, M) · Letters · Town Ledger (Pillars, Appeal split,
   census, housing, Fund) · Campaign (D70+).
 - **Accessibility:** text size (3 steps), dyslexia-friendly font option, typewriter speed (including
   instant), colorblind-safe Pillar colors and emotes, reduced motion (no camera bob or bloom

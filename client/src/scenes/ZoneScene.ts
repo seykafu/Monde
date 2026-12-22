@@ -1,3 +1,4 @@
+import { attachLevelUps } from '../fellow/levelUp';
 import { reducedMotion as districtReducedMotion } from '../accessibility/runtime';
 import { districtGrade, easeRestoration, gradeMatrix, gradeTint, restorationShare } from '../render/districtGrade';
 import { PROJECTS } from '../projects/catalog';
@@ -527,6 +528,7 @@ export class ZoneScene extends Phaser.Scene implements TravelHost {
       refreshBoard: () => this.town?.refresh(this.townLook()), busy: () => this.transitioning });
     // The objective line under the clock, the first-steps card and the dreams' toasts (quests/hud.ts).
     this.watchAppeal();
+    attachLevelUps(this, { busy: () => this.transitioning || this.clock.paused });
     attachQuestHud(this, {
       story: this.story, projects: this.projects, toast: text => this.showToast(text), busy: () => this.transitioning,
       toastReady: () => !this.clock.paused && this.input.enabled && performance.now() - this.lastToastAt >= TOAST_GAP_MS,

@@ -5,7 +5,7 @@ import { requestHint } from '../riddles/engine';
 /** Registry adapter for the pure Marks engine. */
 import { gainXp, Wallet, Economy, Inventory, emptyRiddles, SPRING_RIDDLES, type SavedRiddles } from '@monde/shared';
 import type { RegistryLike } from '../fellow/state';
-import { ensureFellow, setFellow } from '../fellow/state';
+import { ensureFellow, getFellow, setFellow } from '../fellow/state';
 import type { Clock } from '../sim/clock';
 import type { StorySession } from '../story/session';
 import { applyPillarDelta, type TownState } from '../town/pillars';
@@ -27,9 +27,10 @@ export function markContext(registry: RegistryLike, clock: Pick<Clock, 'day' | '
 }
 export function findMark(registry: RegistryLike, clock: Pick<Clock, 'day' | 'minute'>, id: string): boolean {
   const state = marks(registry); const ok = readMark(state, id, markContext(registry, clock));
+  if (ok) refreshHints(registry, clock);
   registry.set(RIDDLES_KEY, state); return ok;
 }
-export function refreshHints(registry: RegistryLike, clock: Pick<Clock, 'day' | 'minute'>): void { tickHints(marks(registry), gameMinute(clock)); }
+export function refreshHints(registry: RegistryLike, clock: Pick<Clock, 'day' | 'minute'>): void { tickHints(marks(registry), gameMinute(clock), (getFellow(registry)?.skills.wits.level ?? 1) >= 3); }
 /** Missing economy/project consumers can register this typed hook; durable pending rewards remain in the ledger. */
 export interface RiddleRewardConsumer { apply(id: string, coins: number, items: readonly string[], tibRegard: number): void }
 export function submitMark(registry: RegistryLike, clock: Pick<Clock, 'day' | 'minute'>, id: string, text: string, method: 'named' | 'found' = 'named') {

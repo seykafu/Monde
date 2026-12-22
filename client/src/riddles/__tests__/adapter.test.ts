@@ -2,7 +2,7 @@ import { expect, it } from 'vitest';
 import { baseSkills, emptyRiddles, emptyEventLog, Inventory, Wallet, SavedRiddles, SPRING_RIDDLES } from '@monde/shared';
 import { StorySession } from '../../story/session';
 import { createTownState } from '../../town/pillars';
-import { findMark, marks, submitMark, homeHint } from '../../scenes/riddles';
+import { findMark, marks, submitMark, homeHint, refreshHints } from '../../scenes/riddles';
 import { getFellow, setFellow } from '../../fellow/state';
 function registry() {
   const data = new Map<string, unknown>();
@@ -48,4 +48,17 @@ it('sets charter_half when the third Charter fragment is recovered, not before',
     }
   }
   expect(session.flags.has('charter_half')).toBe(true);
+});
+it.each([2, 3])('applies the first Mark hint at the right time for Wits %i', level => {
+  const r = registry(), clock = { day: 1, minute: 600 };
+  const skills = baseSkills();
+  skills.wits.level = level;
+  setFellow(r, { profile: null, look: null, skills });
+  expect(findMark(r, clock, 'OQ-1')).toBe(true);
+  const entry = marks(r).entries['OQ-1']!;
+  expect(entry.hints).toBe(level >= 3 ? 1 : 0);
+  refreshHints(r, { ...clock, minute: 659 });
+  expect(entry.hints).toBe(level >= 3 ? 1 : 0);
+  refreshHints(r, { ...clock, minute: 660 });
+  expect(entry.hints).toBe(1);
 });

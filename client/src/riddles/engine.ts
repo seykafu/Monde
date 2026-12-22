@@ -20,8 +20,8 @@ export function matchesAnswer(text: string, accepted: readonly string[]): boolea
   const normalized = normalizeRiddleAnswer(text);
   return accepted.some(a => { const answer = normalizeRiddleAnswer(a); return normalized === answer || (answer.replace(/[^a-z]/g, '').length >= 5 && TYPOS[normalized] === answer); });
 }
-export function tickHints(state: SavedRiddles, now: number): void {
-  for (const [id, e] of Object.entries(state.entries)) if (e.status === 'found' && e.hints === 0 && now - e.foundAt >= 60 && riddle(id)?.hints[0]) e.hints = 1;
+export function tickHints(state: SavedRiddles, now: number, immediate = false): void {
+  for (const [id, e] of Object.entries(state.entries)) if (e.status === 'found' && e.hints === 0 && (immediate || now - e.foundAt >= 60) && riddle(id)?.hints[0]) e.hints = 1;
 }
 export type HintSource = { kind: 'resident'; id: string; regard: number } | { kind: 'home'; spendStamina: (n: number) => boolean } | { kind: 'notebook'; consumePage: (chain: string) => boolean };
 export function requestHint(state: SavedRiddles, id: string, source: HintSource): boolean {
