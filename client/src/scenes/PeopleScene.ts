@@ -326,7 +326,11 @@ ${f.reward.regard} Regard · ${f.reward.coins} coins`,16,{ wrap: RW });
       hit.on('pointerup', () => this.time.delayedCall(0, () => this.pick(i)));
       this.content.add(hit);
     });
-    if (this.top > 0) this.text(LX + LW, LIST_Y - 6, '▲ more', 12, { family: FAMILY_UI, color: MUTED, origin: [1, 1] });
+    if (this.top > 0) {
+      const normal = accessibility().textSize === 'normal';
+      // GDD-GAP: inset the normal-size label 4 px from the first row's top.
+      this.text(LX + LW, normal ? LIST_Y + 4 : LIST_Y - 6, '▲ more', 12, { family: FAMILY_UI, color: MUTED, origin: [1, normal ? 0 : 1] });
+    }
     if (this.top + ROWS < this.ids.length) this.text(LX + LW, LIST_Y + ROWS * ROW_H + 4, '▼ more', 12, { family: FAMILY_UI, color: MUTED, origin: [1, 0] });
   }
 
