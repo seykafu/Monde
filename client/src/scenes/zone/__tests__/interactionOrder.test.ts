@@ -16,3 +16,12 @@ it.each([
   choice.run!();
   expect(slot === 'message' ? talk.run : action.run).toHaveBeenCalledOnce();
 });
+
+it.each(['scuffle','mark','door','placeAction','talk','message'] as const)('resolves find beside %s',key=>{
+  const other={label:key,run:vi.fn()};
+  for(const fits of [true,false]){
+    const find={label:'Pick up: Moon-white shell',run:vi.fn(),fits};
+    const choice=chooseInteraction({scuffle:null,mark:null,door:null,placeAction:null,talk:null,message:null,ask:false,find,[key]:other});
+    expect(choice.run).toBe((fits ? key!=='mark' && key!=='scuffle' : key==='message') ? find.run : other.run);
+  }
+});

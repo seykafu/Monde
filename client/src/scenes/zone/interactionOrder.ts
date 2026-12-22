@@ -7,11 +7,11 @@ type Candidate = Action | null | undefined;
 interface InteractionChoice { label: string; run: (() => void) | undefined }
 
 export function chooseInteraction(options: {
-  scuffle: Candidate; mark: Candidate; door: Candidate; placeAction: Candidate;
+  find?: (Action & { fits: boolean }) | null; scuffle: Candidate; mark: Candidate; door: Candidate; placeAction: Candidate;
   talk: Candidate; message: Candidate; ask: boolean;
 }): InteractionChoice {
   const { scuffle, mark, door, placeAction, talk, message, ask } = options;
-  const primary = scuffle ?? mark ?? door ?? placeAction ?? talk ?? message;
+  const primary = scuffle ?? mark ?? (options.find?.fits ? options.find : null) ?? door ?? placeAction ?? talk ?? options.find ?? message;
   let label = primary?.label ?? '';
   if (talk && talk !== primary) label += `  ·  Q: ${talk.label}`;
   if (talk && ask) label += '  ·  H: Ask about the Projects';

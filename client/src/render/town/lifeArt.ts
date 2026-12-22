@@ -75,3 +75,72 @@ export const SPARKLE = sprite([
   ['.w.', 'www', '.w.'],
   ['...', '.w.', '...']
 ], { w: 0xffffff });
+
+// GDD-GAP: 11–13 pixel silhouettes, with a shared ink outline and warm edge highlights.
+const findRows: Record<string, string[]> = {
+  shell: [
+    '...ww.ww...', '.wwaawwaaw.', 'waawaawaaww', 'waawaawaawa', 'aawaawaawaa',
+    '.aabwaabwa.', '..aabbbba..', '...aaaaa...', '....aaa....'
+  ],
+  seeds: [
+    '.wwwwwwww.', 'waaaaaaaa.', 'wbbbbbbba.', 'wawwwwwaa.', 'wawwggwaa.',
+    'wawggwwaa.', 'wawwbwwaa.', 'waaaaaaaa.', '.abbbbbbb.'
+  ],
+  flowers: [
+    '.wp...ww...', 'wyp..wpyp..', '.pp.wpyp.ww', '..g..pp.wyp', 'gg.g..g..pp',
+    '.gg.g.g.gg.', '...gggggg..', '....yyyp...', '....pgg.pp.', '.....gg....'
+  ],
+  rubbings: [
+    '......wwwaa', '.....wwabaa', '....wwawaba', '...wwbaaab.', '..wwabbaab.',
+    '.wwabbbaa..', 'wwaabwaa...', 'wabwwaa....', 'aabbaa.....', '.aaa.......'
+  ],
+  marbles: [
+    '....wcct...', '...wwwcct..', '...wccctt..', '....cttt...', '.wwp...wwg.',
+    'wwypp.wwcgg', 'wpppb.wgggt', 'pppbb.gggtt', '.pbb...gtt.'
+  ],
+  honey: [
+    '..wwwwww..', '.wppwppwp.', 'wppwppwppp', '.bbbbbbbb.', '..wyyyyb..',
+    '.wwyyyyab.', '.wywwwwab.', '.wywaawab.', '.wyyyyyab.', '..aaaaab..'
+  ],
+  book: [
+    '..wwwwwwww.', '.wppppppppb', 'wppppyypppb', 'wpppyyypppb', 'wpppppppppb',
+    'wppppppppb.', 'wwwwwwwwwb.', 'waaaaaaaab.', '.bbbbbbbbb.'
+  ],
+  lamp_glass: [
+    '..wwwwww..', '..wccctt..', '...wcct...', '...w.ct...', '..ww..ct..',
+    '.ww....ct.', 'wwc....cct', 'wcc...ccct', '.wccccctt.', '..wwwwtt..'
+  ],
+  timber: [
+    '......wwwaa', '....wwaabba', '..wwaaaaabb', 'wwaabbaabb.', 'waaaaabb.ww',
+    'aabbab.wwaa', '.bb..wwaabb', '...wwaaaabb', '..waabbbb..', '...bbb.....'
+  ]
+};
+
+function outlinedFind(rows: string[]): LifeSprite {
+  const width = Math.max(...rows.map(row => row.length));
+  const pixel = (x: number, y: number) => rows[y]?.[x] ?? '.';
+  const framed = Array.from({ length: rows.length + 2 }, (_, row) =>
+    Array.from({ length: width + 2 }, (_, col) => {
+      const x = col - 1, y = row - 1, colour = pixel(x, y);
+      if (colour !== '.') return colour;
+      return [pixel(x - 1, y), pixel(x + 1, y), pixel(x, y - 1), pixel(x, y + 1)].some(c => c !== '.') ? '#' : '.';
+    }).join(''));
+  return sprite([framed], { '#': 0x332b38, w: 0xfff4d7, a: 0xcf9564, b: 0x805541, p: 0xce6388,
+    g: 0x639250, y: 0xffbd40, c: 0x9adfdc, t: 0x528da1 });
+}
+export const FIND_ART = Object.fromEntries(Object.entries(findRows).map(([id, rows]) => [id, outlinedFind(rows)]));
+
+// GDD-GAP: warm cream edges for common finds, amber tips and a near-white heart for lucky finds.
+export const FIND_TWINKLE = sprite([[
+  '...c...', '...c...', '...w...', '..cwc..', 'ccwwwcc',
+  '..cwc..', '...w...', '...c...', '...c...'
+]], { c: 0xffe4ad, w: 0xffffff });
+
+const gold = { a: 0xffb33b, g: 0xffdf82, w: 0xfffbed };
+export const LUCKY_TWINKLE = sprite([[
+  '....a....', '....a....', '....g....', '....g....', '...gwg...', '..agwga..',
+  'aaggwggaa', '..agwga..', '...gwg...', '....g....', '....g....', '....a....', '....a....'
+]], gold);
+export const LUCKY_GLINT = sprite([[
+  '..a..', '..g..', 'agwga', '..g..', '..a..'
+]], gold);

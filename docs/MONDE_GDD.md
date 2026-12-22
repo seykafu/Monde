@@ -689,6 +689,22 @@ the player hasn't met yet.
 it gives no Pillar effect, though pay is unchanged. Variety is the better strategy, and it puts the
 player in front of more people.
 
+### 8.1 Daily finds
+
+Small things lying about the outdoor boards, new every morning (2026-12-21). They give a walk across town a point
+and put a gift in the bag for the next person met. Picking one up costs no Stamina and no time.
+
+- **Three in each district every day**, at least six tiles apart, on ground the player can reach. They keep clear of
+  doors, Marks, board edges and the spots where residents gather, and never lie behind a building or a tree. The same
+  save has the same finds on the same day.
+- **What turns up fits the ground:** shells and posies on the Wharf; seeds, posies and, rarely, a rubbing in the Old
+  Quarter; seeds, posies and marbles on Market Row; posies and seeds on the Commons. All of them are items from the
+  shops, so the likes and dislikes of §11.4 apply.
+- **One lucky find a day in the whole town:** a jar of honey, a book, a rubbing, a lamp glass or timber, with a bigger
+  gold sparkle. The district changes each day in an order the player can't learn (the Commons joins in from Day 6).
+- A sparkle and a soft glow mark each one by day and night. The toast says how many are left in the district. With a
+  full bag the find stays where it is until the next morning.
+
 ---
 
 ## 9. The Living Town: resident agents

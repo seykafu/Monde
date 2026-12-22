@@ -94,7 +94,7 @@ const WATER_DEPTH = DEPTH.TERRAIN - 0.003;
 const RIPPLE_DEPTH = DEPTH.TERRAIN - 0.002;
 const FOAM_DEPTH = DEPTH.TERRAIN - 0.001;
 /** Lights that must shine through the night layer (window panes, lamp heads). */
-const OVER_NIGHT = DEPTH.DARKNESS + 0.3;
+export const OVER_NIGHT = DEPTH.DARKNESS + 0.3;
 const RIPPLE_FPS = 12;
 /** The lighthouse's lantern room, px from its sprite's top-left (read off the art). */
 const LANTERN: readonly [number, number] = [61, 62];

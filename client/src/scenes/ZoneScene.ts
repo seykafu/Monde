@@ -49,6 +49,7 @@ import { districtOf, type Point, type ZoneDef } from '../world/zoneFormat';
 import { doorAt, placeArrival, walkingIn } from '../world/interiors';
 import { InteriorRoom } from '../render/town/InteriorRoom';
 import { ROOM_VOID } from '../render/town/roomArt';
+import { attachFinds } from './zone/finds';
 import { chooseInteraction } from './zone/interactionOrder';
 import { doorLocked, indoorLight } from './zone/indoors';
 import { playSfx } from '../audio/Sfx';
@@ -262,6 +263,7 @@ export class ZoneScene extends Phaser.Scene implements TravelHost {
   clock!: Clock;
   private zone!: ZoneDef;
   private position!: Position;
+  private finds?: ReturnType<typeof attachFinds>;
   private projection!: ObliqueProjection;
   private figure!: Phaser.GameObjects.Image;
   private shadow!: Phaser.GameObjects.Image;
@@ -453,6 +455,8 @@ export class ZoneScene extends Phaser.Scene implements TravelHost {
     attachDialogue(this, { residents: this.residents, zone: this.zone, clock: this.clock, weather: () => this.now, playerPosition: () => this.position });
     this.story = attachStory(this, { zone: this.zone, clock: this.clock, residents: this.residents, position: () => this.position,
       weather: () => this.now, entry: data, busy: () => this.transitioning });
+    this.finds = this.zone.interior ? undefined : attachFinds(this, { zone: this.zone, projection: this.projection,
+      clock: this.clock, seed: this.saveWeatherSeed(), toast: text => this.showToast(text) });
     const world = this.children.list.slice();
     const camera = this.cameras.main;
     const zoom = this.zone.interior ? INDOOR_ZOOM : 1;
@@ -1168,6 +1172,7 @@ export class ZoneScene extends Phaser.Scene implements TravelHost {
     this.talkAction = conversation?.run;
     const notice = closed ? 'Closed: Port Vane survey site' : locked;
     const choice = chooseInteraction({
+      find: this.finds?.target(this.position),
       scuffle, mark: mark && { label: 'Read the plaque', run: mark },
       door: door && { label: `Go into ${placeName(door.building)}`, run: () => this.goInside(door) },
       placeAction: puzzle ?? project ?? economy, talk: conversation, ask: !!this.askAction,

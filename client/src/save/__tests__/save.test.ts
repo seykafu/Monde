@@ -76,7 +76,7 @@ describe('save format and restore', () => {
     const restored = restore(file);
     expect(restored.clock.time).toEqual(source.clock.time);
     const defaults = collect(source, 'manual', 'Home');
-    expect({ ...restored, clock: null }).toEqual({ ...source, clock: null, puzzles: defaults.puzzles, riddles: defaults.riddles, friendship: defaults.friendship, inventory: defaults.inventory, coins: defaults.coins, economy: defaults.economy, projects: defaults.projects, scuffles: defaults.scuffles, finale: defaults.finale, quests: defaults.quests });
+    expect({ ...restored, clock: null }).toEqual({ ...source, clock: null, puzzles: defaults.puzzles, riddles: defaults.riddles, friendship: defaults.friendship, inventory: defaults.inventory, coins: defaults.coins, economy: defaults.economy, projects: defaults.projects, scuffles: defaults.scuffles, finds: defaults.finds, finale: defaults.finale, quests: defaults.quests });
     restored.town.pillars.charm++;
     expect(restored.town.pillars.charm).not.toEqual(source.town.pillars.charm);
     expect(runDawnsThrough(restored.town, 5).state.day).toBe(5);
@@ -186,4 +186,11 @@ it('missing endpoints, offline mode and network failures leave the current world
   const { mind, fetcher } = mindWith(() => Response.json({}), true);
   await mind.createSnapshot(1, 360, 'Dawn'); await mind.restoreSnapshot({ world_id: 'world', snapshot_id: 'snap' });
   expect(fetcher).not.toHaveBeenCalled();
+});
+
+it('restores the two recorded finds and defaults older saves to empty',()=>{
+  const finds={day:4,total:2,taken:[{id:'market_row:4:0',item:'flowers'},{id:'market_row:4:1',item:'seeds'}]};
+  const file=collect({...state(),finds},'manual','Finds');
+  expect(restore(file).finds).toEqual(finds);
+  expect(restore(migrateSave({...file,finds:undefined})).finds).toEqual({day:0,total:0,taken:[]});
 });

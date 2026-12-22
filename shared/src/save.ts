@@ -104,6 +104,13 @@ export const SavedProjects = z.object({
 export type SavedProjects = z.infer<typeof SavedProjects>;
 export const emptyProjects = (): SavedProjects => ({ projects: {}, volunteers: [], standing: [], declined: {}, sold: {}, restocked: {}, coworked: {}, openings: [], applied: [] });
 
+export const SavedFinds = z.object({
+  day: z.number().int().nonnegative(), taken: z.array(z.object({ id: z.string(), item: z.string() })),
+  total: z.number().int().nonnegative()
+});
+export type SavedFinds = z.infer<typeof SavedFinds>;
+export const emptyFinds = (): SavedFinds => ({ day: 0, taken: [], total: 0 });
+
 /**
  * G-11 the Spring finale (client/src/finale): the Bloom Fair's Straw Poll and the quotes printed with it, the day the
  * End-of-Spring report was shown, and whether the player chose to keep wandering. Optional on read (a save from before
@@ -157,6 +164,7 @@ export const SaveGame = z.object({
   friendship: SavedFriendship.default(emptyFriendship),
   /** G-03 Projects: optional on read (a save from before them has none begun), so no version bump. */
   projects: SavedProjects.default(emptyProjects),
+  finds: SavedFinds.default(emptyFinds),
   /** G-11 the Spring finale: optional on read. */
   finale: SavedFinale.default(emptyFinale),
   /** The Journal's Quests (dreams the player knows, the first-steps card): optional on read. */

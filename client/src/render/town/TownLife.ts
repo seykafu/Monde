@@ -41,7 +41,7 @@ const S = 2; // life sprites are drawn at 2 world px per art pixel: small, but c
 const TREES = new Set(['oak', 'birch', 'pine', 'willow', 'apple_tree', 'old_elm']);
 const FLOWERS = new Set(['flowerbed', 'bush_flowering', 'planter', 'flower_pots', 'veg_bed']);
 
-function lifeTexture(scene: Phaser.Scene, key: string, art: LifeSprite): string {
+export function lifeTexture(scene: Phaser.Scene, key: string, art: LifeSprite): string {
   if (scene.textures.exists(key)) return key;
   const tex = scene.textures.createCanvas(key, art.w * art.frames.length, art.h);
   if (!tex) return key;
